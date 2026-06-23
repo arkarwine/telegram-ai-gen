@@ -1,6 +1,6 @@
 kurigram
+TgCrypto
 aiosqlite
-google-generativeai
+google-genai
 apscheduler
 python-dotenv
-

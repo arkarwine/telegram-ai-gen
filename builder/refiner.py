@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 from typing import Any
 
-import google.generativeai as genai
+from google import genai
+from google.genai import types
 
 from builder.config import Settings
 from builder.dsl import assert_valid_dsl, schema_prompt, validate_dsl
@@ -38,9 +38,8 @@ class GeminiDSLService:
         """Configure the Gemini SDK for the selected model."""
         if not settings.gemini_api_key:
             raise ValueError("GEMINI_API_KEY is required for DSL generation.")
-        genai.configure(api_key=settings.gemini_api_key)
         self.model_name = settings.gemini_model
-        self.model = genai.GenerativeModel(settings.gemini_model)
+        self.client = genai.Client(api_key=settings.gemini_api_key)
 
     async def generate_from_wizard(self, answers: dict[str, Any]) -> dict[str, Any]:
         """Convert wizard answers into a validated DSL object."""
@@ -76,7 +75,7 @@ class GeminiDSLService:
         prompt = base_prompt
         last_errors: list[str] = []
         for attempt in range(1, 4):
-            text = await asyncio.to_thread(self._generate_text, prompt)
+            text = await self._generate_text(prompt)
             try:
                 candidate = _parse_json_object(text)
             except ValueError as exc:
@@ -94,14 +93,15 @@ class GeminiDSLService:
             )
         raise DSLGenerationError(last_errors)
 
-    def _generate_text(self, prompt: str) -> str:
-        """Run the synchronous Gemini SDK call in a worker thread."""
-        response = self.model.generate_content(
-            prompt,
-            generation_config={
-                "temperature": 0.2,
-                "response_mime_type": "application/json",
-            },
+    async def _generate_text(self, prompt: str) -> str:
+        """Run an async Gemini SDK call and return response text."""
+        response = await self.client.aio.models.generate_content(
+            model=self.model_name,
+            contents=prompt,
+            config=types.GenerateContentConfig(
+                temperature=0.2,
+                response_mime_type="application/json",
+            ),
         )
         text = getattr(response, "text", None)
         if text:

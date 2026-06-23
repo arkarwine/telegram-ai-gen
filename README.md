@@ -120,6 +120,8 @@ Gemini is used in two places:
 
 The builder strips bot tokens from Gemini prompts. The model is instructed to return only JSON, and the result is retried up to three times when validation fails. Invalid DSL is never deployed.
 
+This project uses Google's current `google-genai` Python SDK. `TgCrypto` is included as a Pyrogram speedup dependency.
+
 ## Ubuntu Setup
 
 From the project root on the target server:
