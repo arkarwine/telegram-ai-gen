@@ -1,0 +1,6 @@
+kurigram
+aiosqlite
+google-generativeai
+apscheduler
+python-dotenv
+

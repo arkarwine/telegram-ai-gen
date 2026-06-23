@@ -1,0 +1,17 @@
+[Unit]
+Description=Telegram Bot Builder Engine
+After=network.target
+
+[Service]
+Type=simple
+User=botbuilder
+WorkingDirectory=/opt/bot_builder
+EnvironmentFile=/opt/bot_builder/.env
+ExecStart=/opt/bot_builder/venv/bin/python builder/main.py
+Restart=on-failure
+RestartSec=5
+KillMode=process
+
+[Install]
+WantedBy=multi-user.target
+

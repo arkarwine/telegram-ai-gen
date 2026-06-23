@@ -1,0 +1,11 @@
+.env
+registry.db
+registry.db-*
+bots_data/*
+!bots_data/.gitkeep
+logs/
+sessions/
+venv/
+__pycache__/
+*.pyc
+
